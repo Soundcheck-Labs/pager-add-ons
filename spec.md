@@ -1,11 +1,11 @@
 # Pager Add-on Specification
 
-**Add-on format:** 1 (in use) · **Catalog format:** 1 (draft)
+**Add-on format:** 1 · **Listing format:** 1
 
 [Pager](https://github.com/Soundcheck-Labs/pager) is a writing studio for novelists. An add-on gives it color themes, streak icons, word lists or templates made by someone else. This document defines:
 
-- **[Part 1: The add-on file](#part-1-the-add-on-file)**, for people making add-ons and programs reading them. Pager supports this today.
-- **[Part 2: The catalog](#part-2-the-catalog)**, for the public repository that lists add-ons and feeds the marketplace. This is a draft and Pager doesn't read it yet.
+- **[Part 1: The add-on file](#part-1-the-add-on-file)**, for people making add-ons and programs reading them.
+- **[Part 2: The catalog](#part-2-the-catalog)**, for the public repository that lists add-ons and feeds the marketplace in Pager.
 
 **Must** marks a requirement and **should** a strong recommendation. A *reader* is any program that loads an add-on, such as Pager.
 
@@ -177,14 +177,12 @@ To try out an idea before it's part of the format, start its key with `x-`, such
 
 # Part 2: The catalog
 
-> **Draft.** Nothing in this part is built yet, so it can still change freely.
-
-The catalog is a public Git repository holding a reviewed copy of every listed add-on. The marketplace in Pager is a view of it. There's no server and no account.
+The catalog is a public Git repository holding a copy of every listed add-on: [Soundcheck-Labs/pager-add-ons](https://github.com/Soundcheck-Labs/pager-add-ons). The marketplace in Pager is a view of it. There's no server and no account.
 
 The catalog keeps copies rather than links, so that:
 
 - What was reviewed is exactly what people get.
-- A listing still works if its author's repository disappears.
+- A listing still works if its author's own repository disappears.
 - Authors can contribute one file without running a repository.
 
 ## Layout
@@ -192,90 +190,59 @@ The catalog keeps copies rather than links, so that:
 ```text
 spec.md
 README.md
-index.json              made by a script, never edited by hand
 addons/
   moonlit/
-    listing.yaml        about the add-on
     pager.yaml          the add-on itself (Part 1)
+    listing.yaml        optional: facts about the listing
 ```
 
-The folder name is the add-on's **id**. It must be 3–40 characters of `a`–`z`, `0`–`9` and single hyphens, starting and ending with a letter or digit. An id never changes and is never reused, even after its add-on is withdrawn.
+The folders are the list. There's no index to maintain: adding a folder lists an add-on. Readers ignore everything else in the repository.
+
+The folder name is the add-on's **id**. It must be 3–40 characters of `a`–`z`, `0`–`9` and single hyphens, starting and ending with a letter or digit. Readers skip folders with any other name. An id never changes and is never reused, even after its add-on is withdrawn.
 
 ## listing.yaml
 
+This file is optional, and holds what isn't part of the add-on itself. New listings should have one, so that the license is clear.
+
 ```yaml
 listing: 1
-maintainers: [your-github-name]
 license: CC-BY-4.0
-language: en
 tags: [dark, calm]
+maintainers: [your-github-name]
 source: https://github.com/someone/moonlit
 ```
 
 | Key | Required | Value |
 |---|---|---|
 | `listing` | yes | The number `1` |
-| `maintainers` | yes | 1–5 GitHub usernames allowed to approve changes |
-| `license` | yes | An [SPDX license identifier](https://spdx.org/licenses/) that allows sharing copies |
-| `language` | no | A [BCP 47](https://www.rfc-editor.org/info/bcp47) tag such as `en` or `pt-BR`, for word lists and templates |
-| `tags` | no | Up to 5, following the same spelling rules as an id but 2–20 characters |
-| `source` | no | The `https://` address of the add-on's own repository |
+| `license` | no | An [SPDX license identifier](https://spdx.org/licenses/), up to 60 characters, that allows sharing copies |
+| `tags` | no | Up to 5 words to search by, each up to 20 characters |
+| `maintainers` | no | GitHub usernames allowed to approve changes. Used in review, not shown in Pager. |
+| `source` | no | The add-on's own repository. Used in review, not shown in Pager. |
 | `withdrawn` | no | Why it was withdrawn, up to 200 characters. Its presence withdraws the add-on. |
 
 The name, author and description come from `pager.yaml` and aren't repeated here.
 
-## index.json
-
-A script builds this file from the folders, and it's what Pager reads first. The same folders must always produce the same file, with add-ons sorted by id.
-
-```json
-{
-  "catalog": 1,
-  "addons": [
-    {
-      "id": "moonlit",
-      "name": "Moonlit",
-      "author": "Your name",
-      "description": "A quiet blue theme for writing at night.",
-      "license": "CC-BY-4.0",
-      "language": "en",
-      "tags": ["dark", "calm"],
-      "source": "https://github.com/someone/moonlit",
-      "contains": { "themes": 1, "icons": 0, "checks": 0, "templates": 0 },
-      "file": "addons/moonlit/pager.yaml",
-      "sha256": "<64 hexadecimal digits>"
-    }
-  ],
-  "withdrawn": [
-    { "id": "old-addon", "reason": "The author asked for it to be removed." }
-  ]
-}
-```
-
-- `sha256` is the SHA-256 of the exact bytes of `pager.yaml`. A different value means there's an update, so add-ons need no version numbers.
-- Optional values that weren't given are left out.
-- A withdrawn add-on appears only in `withdrawn`.
-
 ## How Pager syncs
 
-1. When the person opens the marketplace or asks to refresh, download the newest commit of the catalog over `https://`.
-2. Read `index.json`. If `catalog` is higher than Pager supports, say that a newer Pager is needed.
-3. Keep the last good copy, so that browsing works offline.
-4. When an add-on is chosen, read its `file`, check the `sha256`, then apply every rule in Part 1. If either check fails, don't add it. `file` must be exactly `addons/<id>/pager.yaml`.
-5. Remember the catalog's address, the id and the `sha256` of each add-on added from it.
-6. On later syncs, offer an update when the `sha256` differs.
-7. If an installed add-on has been withdrawn, say so and give the reason. Leave the choice to remove it with the person.
+1. When the person opens **Add-ons** or presses **Refresh**, Pager downloads the newest commit of the catalog over `https://`. The limit of 50 MB applies to the whole catalog.
+2. It reads `pager.yaml` and `listing.yaml` from each folder in `addons/`, and applies every rule in Part 1. If one add-on breaks a rule, that one is left out and the rest still appear.
+3. It keeps the last good copy, so that browsing works offline.
+4. For each add-on that's added, it remembers the catalog's address, the id and the Git blob id of `pager.yaml`. That blob id changes only when the file does, so add-ons need no version numbers.
+5. When the blob id differs, it offers an update and shows what the new version contains.
+6. If an add-on the person has was withdrawn, Pager says so and gives the reason. Whether to remove it is up to the person.
 
-Syncing only downloads. Pager must not send the person's name, books, searches or installed add-ons. The catalog's host can still see an ordinary download request, including its network address.
+Syncing only downloads. Pager doesn't send the person's name, books, searches or list of add-ons. The catalog's host can still see an ordinary download request, including its network address.
 
 ## Adding or updating a listing
 
-1. Open a pull request that adds or changes one folder in `addons/`. Leave `index.json` alone.
-2. Automatic checks run.
-3. Someone who looks after the catalog reviews it. For an update, one of the listed maintainers must also have written or approved it.
-4. After it's merged, a script rebuilds `index.json`.
+1. Open a pull request that adds or changes one folder in `addons/`.
+2. Someone who looks after the catalog reviews it. For an update, one of the listed maintainers should also have written or approved it.
+3. Once it's merged, people see it the next time they open **Add-ons**.
 
-### Automatic checks
+### Checks
+
+These can be done by hand at first and automated later:
 
 - Both files follow this specification, and the folder holds nothing else.
 - The id is valid and has never belonged to another add-on.
@@ -283,7 +250,7 @@ Syncing only downloads. Pager must not send the person's name, books, searches o
 - Names are unique within each list.
 - Themes meet the contrast levels in Part 1. These are recommendations for add-ons shared directly, but required here.
 
-Pull requests come from strangers. Checks must treat their files only as data and run without access to secrets.
+Pull requests come from strangers. Automated checks must treat their files only as data and run without access to secrets.
 
 ### Review
 
@@ -306,7 +273,7 @@ An author can ask for this at any time. Catalog maintainers can do it when an ad
 
 | Question | Starting suggestion |
 |---|---|
-| What license covers this specification and the catalog's own scripts? | Choose before accepting contributions |
+| What license covers this specification? | Choose before accepting contributions |
 | Who reviews listings, and how do people report one? | Repository maintainers, through GitHub issues, with a private address for sensitive reports |
 | Can people use other catalogs? | Yes, later, by pasting an address. The format already allows it. |
 | How do people preview an add-on? | Pager draws themes and icons from the file, so no screenshots are needed |
