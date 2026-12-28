@@ -2,12 +2,14 @@
 
 **Add-on format:** 1 · **Listing format:** 1
 
-[Pager](https://github.com/Soundcheck-Labs/pager) is a writing studio for novelists. An add-on gives it color themes, streak icons, word lists or templates made by someone else. This document defines:
+[Pager](https://github.com/Soundcheck-Labs/pager) is a writing studio for novelists. An add-on gives it color themes, streak icons, word lists, book templates or page templates made by someone else. This document defines:
 
 - **[Part 1: The add-on file](#part-1-the-add-on-file)**, for people making add-ons and programs reading them.
 - **[Part 2: The catalog](#part-2-the-catalog)**, for the public repository that lists add-ons and feeds the marketplace in Pager.
 
 **Must** marks a requirement and **should** a strong recommendation. A *reader* is any program that loads an add-on, such as Pager.
+
+This specification may be copied and adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Principles
 
@@ -40,7 +42,7 @@ themes:
       accent: "#9db8ff"
 ```
 
-Pager can also write this file for you: the theme maker and the icon painter both have **Save a copy to share**.
+Pager can also write this file for you: the theme maker, the icon painter and your own book templates all have **Save a copy to share**.
 
 ## Top level
 
@@ -53,7 +55,8 @@ Pager can also write this file for you: the theme maker and the icon painter bot
 | `themes` | no | Up to 30 [color themes](#color-themes) |
 | `icons` | no | Up to 50 [streak icons](#streak-icons) |
 | `checks` | no | Up to 30 [word lists](#word-lists) |
-| `templates` | no | Up to 50 [templates](#templates) |
+| `books` | no | Up to 30 [book templates](#book-templates) |
+| `templates` | no | Up to 50 [page templates](#page-templates) |
 
 Every item in these lists has a `name` of 1–60 characters. Names must be unique within their list. Keep them the same between updates, because a person's chosen theme or icon is remembered by name.
 
@@ -97,6 +100,54 @@ icons:
 - A picture must be at most 32 squares wide, 32 tall and 2,000 characters in all. It must have at least one filled square, and every letter in it must be in `colors`.
 - The reader centers the picture in a square.
 
+### Icons that grow and move
+
+An icon can change as a streak gets longer, and each look can be animated. Add `stages`:
+
+```yaml
+format: 1
+name: Seedling
+icons:
+  - name: Seedling
+    colors:
+      g: "#4d8f4a"
+      b: "#8a5a3b"
+    picture: |
+      .g.g.
+      ..g..
+      bbbbb
+    stages:
+      - days: 0
+        frames:
+          - |
+            .....
+            .....
+            bbbbb
+      - days: 3
+        speed: 600
+        frames:
+          - |
+            .g...
+            ..g..
+            bbbbb
+          - |
+            ...g.
+            ..g..
+            bbbbb
+```
+
+| Key in a stage | Required | Value |
+|---|---|---|
+| `days` | yes | 0–3650. The stage shows from this many days in a row until the next one begins. |
+| `frames` | yes | 1–12 pictures, shown in order and repeated |
+| `speed` | no | How long each frame stays, 100–5000 thousandths of a second. The default is 500. |
+
+- An icon can have up to 10 stages, in order, each with more days than the one before.
+- Every frame follows the same rules as `picture` and uses the same `colors`.
+- A streak shorter than the first stage shows no icon. Start at `days: 0` to show one before a streak begins.
+- `picture` is still required. Readers that don't know about stages show it instead.
+- Readers must hold still for people who ask their computer for less motion.
+
 ## Word lists
 
 Pager's Review points out these words and phrases when it finds them.
@@ -121,9 +172,65 @@ checks:
 - Entries are plain text, not patterns.
 - The reader writes the note. A list can't supply its own message or suggest replacements.
 
-## Templates
+## Book templates
 
-A template is a starting point for a new planning page. The page takes the template's name as its title.
+A book template is the start of a whole book: how it's laid out, what its parts are called, and what's already in it.
+
+```yaml
+format: 1
+name: Lab manual
+books:
+  - name: Lab manual
+    description: Experiments with a method and results.
+    titles: true
+    words:
+      chapter: Experiment
+      scene: Section
+    goals:
+      daily: 300
+      target: 20000
+    chapters:
+      - title: Measuring gravity
+        part: Mechanics
+        scenes:
+          - title: Method
+            about: What will you do, step by step?
+          - title: Results
+            text: |
+              The time to fall is $`t = \sqrt{2h/g}`$.
+    pages:
+      - name: Equipment
+        for: notebook
+        text: What needs to be on the bench?
+```
+
+| Key | Required | Value |
+|---|---|---|
+| `name` | yes | 1–60 characters |
+| `description` | no | Up to 400 characters |
+| `layout` | no | `prose` (the default) or `screenplay` |
+| `titles` | no | `true` prints scene titles in the finished book. The default is `false`. |
+| `words` | no | What to call a `chapter` and a `scene`, each up to 30 characters, such as `Unit` and `Lesson` |
+| `goals` | no | `daily` words (up to 100,000) and a `target` for the whole book (up to 10,000,000) |
+| `chapters` | no | Up to 200, in order |
+| `pages` | no | Up to 50 planning pages, written as [page templates](#page-templates) |
+
+Each chapter has a `title` of up to 200 characters, an optional `part` to group it under, and up to 100 `scenes`. Each scene has:
+
+| Key | Required | Value |
+|---|---|---|
+| `title` | yes | Up to 200 characters |
+| `about` | no | A note to the writer, up to 2,000 characters. It appears on the scene's card and never in the finished book. |
+| `text` | no | Words already on the page, up to 20,000 characters |
+
+- `text` is Markdown. Math is [LaTeX](https://www.latex-project.org/): put it between two `$$` lines to stand alone, or in ``$`…`$`` inside a sentence.
+- A reader that doesn't know a `layout` must treat it as `prose`. That way new layouts don't break older readers.
+- A template can't hold pictures.
+- A book started from a template is an ordinary book. Later changes to the template never reach it.
+
+## Page templates
+
+A page template is a starting point for a new planning page. The page takes the template's name as its title.
 
 ```yaml
 format: 1
@@ -169,6 +276,7 @@ A reader must:
 |---|---|
 | Add an optional key, or a new top-level list such as `sounds` | No. Older readers ignore it. |
 | Add a value to an existing choice, such as another `for` or `category` | **Yes.** Older readers reject the whole file. |
+| Add another `layout` for book templates | No. Older readers treat it as `prose`. |
 | Require something new, raise a limit, or change what a key means | Yes |
 
 To try out an idea before it's part of the format, start its key with `x-`, such as `x-sounds`. Readers ignore these, and this specification will never define one.
@@ -246,7 +354,7 @@ These can be done by hand at first and automated later:
 
 - Both files follow this specification, and the folder holds nothing else.
 - The id is valid and has never belonged to another add-on.
-- The add-on contains at least one theme, icon, word list or template.
+- The add-on contains at least one theme, icon, word list, book template or page template.
 - Names are unique within each list.
 - Themes meet the contrast levels in Part 1. These are recommendations for add-ons shared directly, but required here.
 
@@ -273,10 +381,9 @@ An author can ask for this at any time. Catalog maintainers can do it when an ad
 
 | Question | Starting suggestion |
 |---|---|
-| What license covers this specification? | Choose before accepting contributions |
 | Who reviews listings, and how do people report one? | Repository maintainers, through GitHub issues, with a private address for sensitive reports |
 | Can people use other catalogs? | Yes, later, by pasting an address. The format already allows it. |
 | How do people preview an add-on? | Pager draws themes and icons from the file, so no screenshots are needed |
 | Ratings, download counts, payments? | Leave out. Each needs a server or an account. |
-| What kinds could come next? | Export styles, name lists, writing prompts and plot structures, all as data |
+| What kinds could come next? | Export styles, name lists and writing prompts, all as data |
 | Will add-ons ever contain code? | Not in this format. It would need its own specification and security design. |
