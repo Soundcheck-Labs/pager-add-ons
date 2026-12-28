@@ -1,6 +1,6 @@
 # Pager add-ons
 
-Color themes, streak icons, word lists and templates for [Pager](https://github.com/Soundcheck-Labs/pager), a writing studio. Everything in [`addons/`](addons) appears in Pager under **Add-ons**.
+Color themes, streak icons, word lists, templates, reminders and small tools for [Pager](https://github.com/Soundcheck-Labs/pager), a writing studio. Everything in [`addons/`](addons) appears in Pager under **Add-ons**.
 
 ## Add yours
 
@@ -13,7 +13,9 @@ Color themes, streak icons, word lists and templates for [Pager](https://github.
    ```
 3. Open a pull request.
 
-Add-ons are data only and never contain code. Please share only work that's yours to share.
+Most add-ons are plain data. One can also include a small [script](spec.md#scripts), such as [Spotify](addons/spotify/pager.yaml). Scripts can't see a book or go online, run only after the writer allows them, and are read line by line before they're listed here.
+
+Please share only work that's yours to share.
 
 ## License
 

@@ -1,0 +1,52 @@
+format: 1
+name: Spotify
+author: Pager
+description: See what's playing and play, pause and skip from the bottom of your page. Uses the Spotify app on your Mac, so there's nothing to sign in to.
+needs: [music]
+script: |
+  const app = "spotify";
+  let volume = 50;
+
+  const button = (icon, label, action) => ({
+    icon,
+    label,
+    click: async () => {
+      try {
+        await action();
+        await refresh();
+      } catch (problem) {
+        pager.show({ text: problem.message, buttons: [button("refresh", "Try again", async () => {})] });
+      }
+    },
+  });
+
+  async function refresh() {
+    const now = await pager.music.now(app);
+    if (now.state === "closed") {
+      return pager.show({ text: "Spotify", buttons: [button("play", "Open Spotify and play", () => pager.music.play(app))] });
+    }
+    volume = now.volume;
+    const playing = now.state === "playing";
+    pager.show({
+      text: now.title ? `${now.title} · ${now.artist}` : "Pick something in Spotify to start",
+      buttons: [
+        button("previous", "Previous song", () => pager.music.previous(app)),
+        playing
+          ? button("pause", "Pause", () => pager.music.pause(app))
+          : button("play", "Play", () => pager.music.play(app)),
+        button("next", "Next song", () => pager.music.next(app)),
+        button("quieter", "Quieter", () => pager.music.volume(app, volume - 10)),
+        button("louder", "Louder", () => pager.music.volume(app, volume + 10)),
+      ],
+    });
+  }
+
+  const look = async () => {
+    try {
+      await refresh();
+    } catch (problem) {
+      pager.show({ text: problem.message, buttons: [button("refresh", "Try again", async () => {})] });
+    }
+  };
+  pager.every(5, look);
+  await look();
