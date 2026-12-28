@@ -1,0 +1,13 @@
+format: 1
+name: Editor Dark
+description: Neutral charcoal grays with a clear blue accent, inspired by the classic dark theme in Visual Studio Code.
+themes:
+  - name: Editor Dark
+    colors:
+      background: "#252526"
+      page: "#1e1e1e"
+      text: "#d4d4d4"
+      accent: "#007acc"
+      sidebar: "#252526"
+      quiet: "#9d9d9d"
+      lines: "#3c3c3c"
