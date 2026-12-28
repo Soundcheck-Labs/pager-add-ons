@@ -1,0 +1,59 @@
+format: 1
+name: Moonlit Writing Kit
+author: Pager
+description: Two color themes, a streak icon, a list of filter words, and two templates.
+
+themes:
+  - name: Moonlit
+    colors:
+      background: "#161c2c"
+      page: "#1c2438"
+      text: "#dfe4f0"
+      accent: "#9db8ff"
+  - name: Tea Stain
+    colors:
+      background: "#f3e8d3"
+      page: "#faf2e2"
+      text: "#43301f"
+      accent: "#8c4a1f"
+
+icons:                     # streak icons: one letter per square, dots are empty
+  - name: Little ghost
+    colors:
+      w: "#dfe4f0"
+      k: "#1c2438"
+    picture: |
+      ..wwww..
+      .wwwwww.
+      wwkwwkww
+      wwkwwkww
+      wwwwwwww
+      wwwwwwww
+      wwwwwwww
+      w.ww.ww.
+
+checks:
+  - name: Filter words
+    category: style        # repetition, clarity or style
+    words: [noticed, realized, seemed to, could see, could hear, wondered]
+
+templates:
+  - name: Three-act outline
+    for: notebook          # notebook, research, character or place
+    text: |
+      Act one
+
+      What does an ordinary day look like, and what breaks it?
+
+      Act two
+
+      What do they try, and what does it cost?
+
+      Act three
+
+      What do they finally choose?
+  - name: Reluctant hero
+    for: character
+    fields:                # role, wants, description, history
+      role: Pulled into the story against their will
+      wants: What were they doing before this, and why was it safer?

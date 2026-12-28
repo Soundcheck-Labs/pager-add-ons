@@ -1,0 +1,25 @@
+# Pager's own colors. See spec.md.
+format: 1
+name: Pager Classic
+author: Pager
+description: The colors Pager comes with, dark and light. A good starting point for your own theme.
+
+themes:
+  - name: Pager Dark
+    colors:
+      background: "#232120"   # around the page
+      page: "#282625"
+      text: "#e8e0d5"
+      accent: "#d99a7c"       # buttons and links
+      sidebar: "#1d1b1a"
+      quiet: "#a59a8d"        # small notes
+      lines: "#3c3835"
+  - name: Pager Light
+    colors:
+      background: "#fbf7f0"
+      page: "#fffdf9"
+      text: "#3b332b"
+      accent: "#8a4b35"
+      sidebar: "#f4ede2"
+      quiet: "#776b5e"
+      lines: "#e4d9c9"
